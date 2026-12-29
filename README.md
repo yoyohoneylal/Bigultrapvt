@@ -10,7 +10,7 @@ No live BigBasket call, OTP, login or order has been made from this code.
 Dart-built request bodies (below) must be pinned from one authorised live
 capture before any flow is called working.
 
-- Repository: https://github.com/yoyohoneylal/Bigultrapvt (private)
+- Repository: https://github.com/yoyohoneylal/Bigultrapvt (public)
 - Canonical working directory: `~/workspace/projects/BIGULTRA/`
 - Live capture pending: test number received (masked ending-8434, never
   stored in this repo), OTP not yet sent, city/address pending, and a
