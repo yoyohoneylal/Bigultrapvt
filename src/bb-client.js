@@ -377,19 +377,20 @@ export class BigBasketClient {
     }).then(parseHomePage);
   }
 
-  // NEEDS-LIVE-CAPTURE: listing/search params are Dart-built (§5).
-  // Adapter sends only traced candidate params; pin exact keys at capture.
-  search(session, term) {
+  // Search params: public-repo shape evidence (MIT sources, see README
+  // attribution), not yet live-proven on our account. No city_id: store
+  // context travels in cookies/entry-context, not the query.
+  search(session, term, page = 1) {
     return this.request(session, {
-      path: '/listing-svc/v4/products',
-      query: { slug: term, type: 'ps', city_id: session.cityId }, // NEEDS-LIVE-CAPTURE param names
+      path: '/listing-svc/v2/products',
+      query: { type: 'ps', slug: term, page },
     });
   }
 
   termCompletion(session, term) {
     return this.request(session, {
-      path: '/listing-svc/v2/product/term-completion',
-      query: { term }, // NEEDS-LIVE-CAPTURE param name
+      path: '/listing-svc/v1/product/term-completion',
+      query: { term },
     });
   }
 
@@ -408,14 +409,13 @@ export class BigBasketClient {
     });
   }
 
-  // OTP login §3. NEEDS-LIVE-CAPTURE: body keys + X-Login-Origin value are
-  // Flutter-built. Candidates below are Dart-pool field names, flagged in
-  // README; pin exact keys from first authorised live login, do not guess
-  // further fields into the body.
+  // OTP login §3. Body keys are public-repo shape evidence only (no code
+  // copied; see README), not yet live-proven on our account.
+  // NEEDS-LIVE-CAPTURE: X-Login-Origin value and resend-OTP body.
   sendOtp(session, mobile) {
     return this.request(session, {
       method: 'POST', path: '/member-tdl/v3/member/otp/',
-      body: { mobile_number: mobile }, // NEEDS-LIVE-CAPTURE key
+      body: { identifier: mobile, referrer: 'unified_login' },
     });
   }
 
@@ -429,7 +429,7 @@ export class BigBasketClient {
   async verifyOtp(session, mobile, otp, refId) {
     const data = await this.request(session, {
       method: 'POST', path: '/member-tdl/v3/member/unified-login/',
-      body: { mobile_number: mobile, otp, ref_id: refId }, // NEEDS-LIVE-CAPTURE keys
+      body: { mobile_no: mobile, mobile_no_otp: otp, refId }, // public-repo shape, not live-proven
       extraHeaders: { 'x-login-origin': '' }, // NEEDS-LIVE-CAPTURE value
     });
     const r = data?.response || data || {};
@@ -461,17 +461,17 @@ export class BigBasketClient {
     });
   }
 
-  // NEEDS-LIVE-CAPTURE: add/edit/set-current bodies are Dart-built (§4).
-  // Only traced field-pool names are passed through from the caller.
+  // NEEDS-LIVE-CAPTURE: address add/edit bodies are Dart-built (§4).
+  // Select shape below is public-repo evidence (MIT, see README), not
+  // yet live-proven on our account.
   addAddress(session, fields) {
     return this.request(session, { method: 'POST', path: '/member-svc/v2/address/', body: fields });
   }
 
-  setCurrentAddress(session, addressId, extra = {}) {
+  setCurrentAddress(session, addressId, { returnHubCookies = true } = {}) {
     return this.request(session, {
-      path: '/ui-svc/v1/set-current-delivery-address',
-      query: { address_id: addressId, ...extra }, // NEEDS-LIVE-CAPTURE method/body
-      extraHeaders: { 'cache-control': 'public, max-age=0' },
+      method: 'PUT', path: '/member-svc/v2/member/current-delivery-address/',
+      body: { address_id: addressId, return_hub_cookies: returnHubCookies },
     });
   }
 
@@ -479,11 +479,16 @@ export class BigBasketClient {
     return this.request(session, { path: '/places/v1/places/autocomplete', query: { inputText } });
   }
 
-  // Cart §6: decr/set form contract observed; incr JSON NEEDS-LIVE-CAPTURE.
-  cartIncrement(session, prodId, qty = 1, referrer = 'home') {
+  // Cart §6: decr/set form contract observed in APK. Incr JSON keys are
+  // public-repo shape evidence (MIT, see README), not yet live-proven on
+  // our account; no guessed referrer field is sent.
+  cartIncrement(session, prodId, qty = 1, { term = '', termSource = '', firstAtb = false, clientType = 'web' } = {}) {
     return this.request(session, {
       method: 'POST', path: '/mapi/v4.2.0/c-incr-i/',
-      body: { referrer, prod_id: prodId, qty }, // NEEDS-LIVE-CAPTURE JSON keys
+      body: {
+        prod_id: prodId, qty, _bb_client_type: clientType,
+        first_atb: firstAtb, term, term_source: termSource,
+      },
     }).then(parseCartSummary);
   }
 

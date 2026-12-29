@@ -133,7 +133,7 @@ test('parsers keep server prices/labels verbatim (shape-guess fixtures)', () => 
   assert.equal(eta.riderPhone, null);
 });
 
-test('cart decr/set use observed form contract; incr flagged shape-guess', async () => {
+test('cart decr/set use observed form contract', async () => {
   const { fetchImpl, calls } = mockFetch(() => ({ json: { response: { c_summary: { total: 0, num_items: 0 }, line_items: [] } } }));
   const client = new BigBasketClient({ fetchImpl });
   const s = newSession('user-a');
@@ -243,4 +243,49 @@ test('server rate limit returns friendly 429', async () => {
   } finally {
     server.close();
   }
+});
+
+test('public-repo shapes: OTP, cart-incr, search, address select (not live-proven)', async () => {
+  // Provenance: field-name shapes from public repos (see README
+  // attribution). Mocked only; proves our request construction, never
+  // live BigBasket acceptance on our account.
+  const { fetchImpl, calls } = mockFetch(() => ({ json: { response: { c_summary: { total: 0, num_items: 0 }, line_items: [] } } }));
+  const client = new BigBasketClient({ fetchImpl });
+  const s = newSession('user-a');
+  const fakeMobile = '9000000001'; // obviously fake fixture, never a real number
+
+  await client.sendOtp(s, fakeMobile);
+  assert.match(calls.at(-1).url, /member-tdl\/v3\/member\/otp\/$/);
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body), { identifier: fakeMobile, referrer: 'unified_login' });
+
+  await client.verifyOtp(s, fakeMobile, '000000', 'ref-fixture');
+  assert.match(calls.at(-1).url, /unified-login\/$/);
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),
+    { mobile_no: fakeMobile, mobile_no_otp: '000000', refId: 'ref-fixture' });
+
+  await client.cartIncrement(s, 101, 2, { term: 'milk', termSource: 'search', firstAtb: true });
+  assert.match(calls.at(-1).url, /c-incr-i/);
+  const incr = JSON.parse(calls.at(-1).options.body);
+  assert.deepEqual(Object.keys(incr).sort(),
+    ['_bb_client_type', 'first_atb', 'prod_id', 'qty', 'term', 'term_source']);
+  assert.equal(incr.referrer, undefined, 'guessed referrer field must not be sent');
+  assert.equal(incr.prod_id, 101);
+
+  await client.search(s, 'milk', 2);
+  const searchUrl = new URL(calls.at(-1).url);
+  assert.equal(searchUrl.pathname, '/listing-svc/v2/products');
+  assert.equal(searchUrl.searchParams.get('type'), 'ps');
+  assert.equal(searchUrl.searchParams.get('slug'), 'milk');
+  assert.equal(searchUrl.searchParams.get('page'), '2');
+  assert.equal(searchUrl.searchParams.get('city_id'), null, 'wrong city_id guess must not be sent');
+
+  await client.termCompletion(s, 'mil');
+  const tcUrl = new URL(calls.at(-1).url);
+  assert.equal(tcUrl.pathname, '/listing-svc/v1/product/term-completion');
+  assert.equal(tcUrl.searchParams.get('term'), 'mil');
+
+  await client.setCurrentAddress(s, 77);
+  assert.equal(calls.at(-1).options.method, 'PUT');
+  assert.match(calls.at(-1).url, /member-svc\/v2\/member\/current-delivery-address\/$/);
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body), { address_id: 77, return_hub_cookies: true });
 });

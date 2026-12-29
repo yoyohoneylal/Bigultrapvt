@@ -58,7 +58,7 @@ never ephemeral disk and never GitHub.
   sticky header, no backdrop-blur, skeleton states, debounced search.
   Every price/label/offer/bill line is rendered exactly as the server
   sends it; no dummy catalogue, no hardcoded offers or thresholds.
-- `test/webapp.test.js` — 11 mocked tests: header stack, cookie harvest,
+- `test/webapp.test.js` — 12 mocked tests: header stack, cookie harvest,
   bootstrap order, parsers (shape-guess fixtures labelled as such), cart
   form contract, COD body construction, 429 serve-last-good + cooldown,
   GET dedupe, two-owner isolation, server health/UI/rate-limit.
@@ -80,14 +80,25 @@ validate-payment polling fields, order detail model + capability flags,
 ETA fields (rider location exists, rider phone does not), logout,
 cities/update-city, address list query, login response model.
 
+**Public-repo shape evidence applied 2026-12-29 (not live-proven):**
+OTP send body keys (`identifier`, `referrer`), OTP verify keys
+(`mobile_no`, `mobile_no_otp`, `refId`), cart-increment JSON keys
+(`prod_id`, `qty`, `_bb_client_type`, `first_atb`, `term`, `term_source`;
+guessed `referrer` field removed), listing/search params
+(`listing-svc/v2/products?type=ps&slug=&page=`, term-completion v1
+`?term=`; wrong `city_id` guess removed), and address select
+(`PUT current-delivery-address` with `address_id`,
+`return_hub_cookies`). These are field-name shapes only; no code was
+copied, and each still needs confirmation on our own authorised live
+login before being called working.
+
 **Needs one authorised live capture (flagged `NEEDS-LIVE-CAPTURE` in code):**
-OTP send/resend/verify body keys + `X-Login-Origin` value; cart increment
-JSON keys + cart summary shape; address add/edit/set-current bodies;
-listing/search + term-completion param names; voucher wire key
-(`voucher_code` vs `voucherCode`) + eligibility; slot assign endpoint;
-cancel body/reason fields; COD `payment_method` vs `payment_method_type`
-assignment + availability; order-list version in live use; guest
-catalogue/cart limits; server bot/fraud reaction to a non-app client.
+resend-OTP body + `X-Login-Origin` value; cart summary shape; address
+add/edit bodies; voucher wire key (`voucher_code` vs `voucherCode`) +
+eligibility; slot assign endpoint; cancel body/reason fields; COD
+`payment_method` vs `payment_method_type` assignment + availability;
+order-list version in live use; guest catalogue/cart limits; server
+bot/fraud reaction to a non-app client.
 
 **Unproven, deliberately not faked:** Juspay web checkout (HyperSDK is
 Dart-bound, sdk-params shape unknown), direct QR (only ingredients in
@@ -116,5 +127,17 @@ repeatedly on a rejecting account; ordinary request volume only.
 ## Boundaries honoured in this build
 
 No live BigBasket API calls, no OTP/login/order, no deploy, no real phone
-numbers or credentials anywhere, no code copied from GitHub repos —
-mechanisms come only from our own APK investigation.
+numbers or credentials anywhere, and no code copied from GitHub repos.
+Mechanisms come from our own APK investigation; the field-name shapes
+listed above come from public-repo evidence (below) and remain
+unproven until live capture.
+
+## Attribution
+
+Field-name/parameter shapes (not code) were informed by these public
+MIT-licensed projects: LBIAORNCELL1007/agentbridge (cart-increment and
+listing shapes), Ravindrakapse/bigbasket_mcp (search, cart, address
+select), resumetozero/API-Bigbasket (listing params), and
+Hardik500/quick-commerce-mcp (term-completion path). OTP body key names
+were observed as shapes in a public no-licence client; no code, text, or
+credentials from it were used.

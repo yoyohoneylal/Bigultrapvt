@@ -129,7 +129,7 @@ export function createApp({ store = new SessionStore(), client = null, fetchImpl
     },
     'GET /api/places': async (req, res, session, body, url) => sendJson(res, 200, await bb.placesAutocomplete(session, url.searchParams.get('q') || '')),
     'GET /api/cart': async (req, res, session) => sendJson(res, 200, await bb.cartSummary(session)),
-    'POST /api/cart/add': async (req, res, session, body) => sendJson(res, 200, await bb.cartIncrement(session, body.prodId, body.qty || 1, body.referrer)),
+    'POST /api/cart/add': async (req, res, session, body) => sendJson(res, 200, await bb.cartIncrement(session, body.prodId, body.qty || 1, { term: body.term || '', termSource: body.termSource || '', firstAtb: Boolean(body.firstAtb) })),
     'POST /api/cart/decrement': async (req, res, session, body) => sendJson(res, 200, await bb.cartDecrement(session, body.prodId, body.qty || 1)),
     'POST /api/cart/set': async (req, res, session, body) => sendJson(res, 200, await bb.cartSet(session, body.prodId, body.qty)),
     'GET /api/vouchers': async (req, res, session) => sendJson(res, 200, await bb.voucherList(session)),
