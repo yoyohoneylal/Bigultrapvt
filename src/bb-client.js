@@ -22,17 +22,19 @@ export class UpstreamError extends Error {
 // ---------- header / cookie stack (ENDPOINT-MAP §1.2–1.3, observed) ----------
 
 export function buildCookieHeader(session) {
-  const parts = ['_bb_source="app"'];
+  // APK parity: interceptor starts `_bb_source="app";` then appends
+  // `_bb_vid="..."` directly, hub/city cookies with `; ` separators.
+  let header = '_bb_source="app";';
   const seen = new Set(['_bb_source']);
-  if (session.visitorId) { parts.push(`_bb_vid="${session.visitorId}"`); seen.add('_bb_vid'); }
+  if (session.visitorId) { header += `_bb_vid="${session.visitorId}"`; seen.add('_bb_vid'); }
   for (const [name, value] of Object.entries(session.cookies || {})) {
     if (seen.has(name) || value === '' || value == null) continue;
-    parts.push(`${name}="${value}"`);
+    header += `; ${name}="${value}"`;
     seen.add(name);
   }
-  if (session.authToken && !seen.has('BBAUTHTOKEN')) parts.push(`BBAUTHTOKEN="${session.authToken}"`);
-  if (session.mid && !seen.has('_bb_mid')) parts.push(`_bb_mid="${session.mid}"`);
-  return parts.join('; ');
+  if (session.authToken && !seen.has('BBAUTHTOKEN')) header += `;BBAUTHTOKEN="${session.authToken}"`;
+  if (session.mid && !seen.has('_bb_mid')) header += `;_bb_mid="${session.mid}"`;
+  return header;
 }
 
 const GZIP_URL_HINTS = ['ui-svc', 'page/dynamic/', 'product/list/', 'pd/v1/detail/', 'product-svc/', 'listing-svc/', 'pd-svc/v1', 'basket/detail'];
@@ -56,6 +58,9 @@ export function buildHeaders(session, { path = '', postCheckout = false, extra =
     'x-is-debug': 'false',
     'x-integrated-fc-door-visible': 'true',
     'x-pharma': 'true',
+    // Interceptor forces Content-Type: application/json on every request;
+    // form posts override it in request() (Retrofit form body type).
+    'content-type': 'application/json',
     ...extra,
   };
   if (session.bucketId != null && session.bucketId !== -1) headers['x-bucket-id'] = String(session.bucketId);
