@@ -194,7 +194,6 @@ export function parseOrderDetail(payload) {
     orderNumber: r.order_number || '',
     status: r.display_status || r.status || '',
     eta: r.eta || r.order_eta || '',
-    slot: r.slot || null,
     items: (r.items || []).map((i) => ({
       id: i.sku_id ?? i.sku ?? null,
       name: i.desc || i.p_desc || '',
@@ -206,7 +205,6 @@ export function parseOrderDetail(payload) {
     paymentMethod: r.payment_method || '',
     paymentStatus: r.payment_status || '',
     canCancel: Boolean(r.can_cancel),
-    canChangeSlot: Boolean(r.can_change_slot),
     canPay: Boolean(r.can_pay),
     canTrack: Boolean(r.can_track_order),
     invoiceUrl: r.invoice_url || '',
@@ -529,8 +527,12 @@ export class BigBasketClient {
     });
   }
 
-  // Checkout §8.1 native contract observed. COD field assignment
-  // (payment_method vs payment_method_type) NEEDS-LIVE-CAPTURE.
+  // Checkout §8.1 native contract observed. No delivery-slot selection
+  // in this product (user decision): checkout is address -> voucher ->
+  // COD. NEEDS-LIVE-CAPTURE: if the server requires a slot field at
+  // order creation, it must be the server-default slot filled backend-
+  // side, never a user-facing choice. COD field assignment
+  // (payment_method vs payment_method_type) also NEEDS-LIVE-CAPTURE.
   potentialOrder(session) {
     return this.request(session, { method: 'POST', path: '/order/v2/potentialorder/', body: {}, postCheckout: true });
   }
@@ -556,11 +558,6 @@ export class BigBasketClient {
       method: 'POST', path: '/order/v1/payment/', postCheckout: true,
       body: { orders: orderIds, txn_id: txnId, txn_type: 'cod', operation_type: 'validate', timeout: 30 },
     });
-  }
-
-  // NEEDS-LIVE-CAPTURE: slot assign endpoint unknown (§6). Adapter only.
-  assignSlot(session, payload) {
-    return this.request(session, { method: 'POST', path: '/order/v1/order/action', body: payload });
   }
 
   orderList(session) {

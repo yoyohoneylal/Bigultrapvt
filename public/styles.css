@@ -88,9 +88,6 @@ label.f-label{font-size:13px;font-weight:700;display:block;margin-top:16px}
 .skel-card{height:196px}
 .chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;margin:0 6px 8px 0;border:0;cursor:pointer}
 .chip.on{background:var(--accent);color:#fff}
-.slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
-.slot{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);text-align:left;cursor:pointer;font-size:13px}
-.slot.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
 .order-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:12px;cursor:pointer;width:100%;text-align:left}
 .status-pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
 #bottom-nav{

@@ -24,11 +24,7 @@ const fixture = `
   });
   B.state.me = { loggedIn: true, bootstrapped: true, cityId: '1', addressId: 'a1',
     member: { firstName: 'Fixture', lastName: 'User', mobileMasked: '••••••0001', email: '' } };
-  B.state.header = { selected_address: { nick: 'Home', area: 'Fixture Area', city_name: 'Fixture City' },
-    next_available_slots: [
-      { slot_date: 'Today', slot: '6 PM – 8 PM' }, { slot_date: 'Today', slot: '8 PM – 10 PM' },
-      { slot_date: 'Tomorrow', slot: '7 AM – 9 AM' }, { slot_date: 'Tomorrow', slot: '9 AM – 11 AM' },
-    ] };
+  B.state.header = { selected_address: { nick: 'Home', area: 'Fixture Area', city_name: 'Fixture City' } };
   B.state.home = { sections: [
     { id: 1, title: 'Fresh picks for you', products: [
       product(1, 'Fixture Toned Milk', '500 ml', 25, 30),
@@ -47,10 +43,10 @@ const fixture = `
   ]});
   B.state.addresses = { addresses: [{ id: 'a1', nick: 'Home', address_1: 'Fixture House 1', area: 'Fixture Area', city_name: 'Fixture City', pin: '110001' }] };
   B.state.orders = { orders: [
-    { id: 11, order_number: 'FIX-1001', display_status: 'Out for delivery', slot_date: 'Today', slot_from_time: '6 PM', order_value: 265 },
-    { id: 10, order_number: 'FIX-1000', display_status: 'Delivered', slot_date: 'Yesterday', slot_from_time: '8 AM', order_value: 499 },
+    { id: 11, order_number: 'FIX-1001', display_status: 'Out for delivery', order_value: 265 },
+    { id: 10, order_number: 'FIX-1000', display_status: 'Delivered', order_value: 499 },
   ]};
-  B.state.order = { id: 11, orderNumber: 'FIX-1001', status: 'Out for delivery', eta: '', slot: null,
+  B.state.order = { id: 11, orderNumber: 'FIX-1001', status: 'Out for delivery', eta: '',
     items: [{ id: 1, name: 'Fixture Toned Milk', quantity: 2, price: 25, mrp: 30 },
             { id: 2, name: 'Fixture Whole Wheat Atta', quantity: 1, price: 215, mrp: 260 }],
     bill: { lines: [{ label: 'Subtotal', amount: 265 }], finalTotal: 265, totalItems: 3 },

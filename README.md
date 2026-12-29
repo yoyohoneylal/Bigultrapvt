@@ -52,7 +52,7 @@ never ephemeral disk and never GitHub.
   only (raw upstream diagnostics never reach the browser), `/api/health`
   with build id + counters.
 - `public/` — mobile-first SPA: Home (server sections), Search, Cart
-  (server bill), Checkout (address, slot, voucher, COD), Orders, Order
+  (server bill), Checkout (address, voucher, COD — no delivery-slot selection), Orders, Order
   detail/tracking, Account/OTP login, Addresses, order-placed success
   animation. Floating pill bottom nav above the phone safe area, solid
   sticky header, no backdrop-blur, skeleton states, debounced search.
@@ -95,7 +95,9 @@ login before being called working.
 **Needs one authorised live capture (flagged `NEEDS-LIVE-CAPTURE` in code):**
 resend-OTP body + `X-Login-Origin` value; cart summary shape; address
 add/edit bodies; voucher wire key (`voucher_code` vs `voucherCode`) +
-eligibility; slot assign endpoint; cancel body/reason fields; COD
+eligibility; whether order creation requires a server-default slot
+field (backend only, never a user-facing slot choice); cancel
+body/reason fields; COD
 `payment_method` vs `payment_method_type` assignment + availability;
 order-list version in live use; guest catalogue/cart limits; server
 bot/fraud reaction to a non-app client.
@@ -111,8 +113,8 @@ route for the order; COD is the first live route.
 1. **Test mobile number** the user controls — for one OTP login capture
    (body keys, `X-Login-Origin`, cookie rotation, `is_signup` polarity).
    OTP is entered by the user; never share OTPs/passwords in chat.
-2. **City + delivery address/pincode** — store context, catalogue, slot
-   and COD availability checks on that saved address.
+2. **City + delivery address/pincode** — store context, catalogue and COD
+   availability checks on that saved address.
 3. Authorisation for **one very-low-price COD test order** on that exact
    cart (price seen first), plus separately voucher-apply and
    sdk-params/paynow capture if online payment is wanted.

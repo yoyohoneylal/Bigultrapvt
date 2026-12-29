@@ -216,6 +216,10 @@ test('server: health, UI, friendly 404, no checker route', async () => {
     const ui = await (await fetch(`${base}/`)).text();
     assert.match(ui, /BIGULTRA/);
     assert.doesNotMatch(ui.toLowerCase(), /checker/);
+    const appJs = await (await fetch(`${base}/app.js`)).text();
+    assert.doesNotMatch(appJs.toLowerCase(), /slot/, 'no delivery-slot UI/copy');
+    const slotRoute = await fetch(`${base}/api/checkout/slot`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+    assert.equal(slotRoute.status, 404, 'no slot-assign route');
     const check = await fetch(`${base}/api/check`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
     assert.equal(check.status, 404);
     const me = await (await fetch(`${base}/api/me`)).json();

@@ -147,7 +147,6 @@ export function createApp({ store = new SessionStore(), client = null, fetchImpl
       }
       sendJson(res, 200, { ok: true, orders, validation });
     },
-    'POST /api/checkout/slot': async (req, res, session, body) => sendJson(res, 200, await bb.assignSlot(session, body)),
     'GET /api/orders': async (req, res, session) => sendJson(res, 200, await bb.orderList(session)),
     'GET /api/order': async (req, res, session, body, url) => sendJson(res, 200, await bb.orderDetail(session, url.searchParams.get('id'))),
     'GET /api/order/eta': async (req, res, session, body, url) => sendJson(res, 200, await bb.eta(session, url.searchParams.get('id'))),

@@ -20,7 +20,6 @@ const state = {
   addresses: null,
   vouchers: null,
   potentialOrder: null,
-  selectedSlot: null,
   orders: null,
   order: null,
   eta: null,
@@ -279,7 +278,6 @@ function cartScreen() {
 function checkoutScreen() {
   const cart = state.cart;
   const po = state.potentialOrder;
-  const slots = state.header?.next_available_slots || state.header?.response?.next_available_slots || [];
   const addresses = state.addresses?.addresses || state.addresses?.response?.addresses || [];
   return `${headerHtml()}<h2 class="section">Checkout</h2>
     <div class="panel">
@@ -288,13 +286,6 @@ function checkoutScreen() {
         <div class="row"><span>${esc(a.nick || a.area || '')} ${esc(a.pin || a.pincode || '')}</span>
         <button class="add-btn" data-address="${esc(a.id)}">${String(a.id) === String(state.me?.addressId) ? 'Selected' : 'Select'}</button></div>`).join('')
         : '<p class="muted">Add or select an address from your account.</p>'}
-    </div>
-    <div class="panel">
-      <strong>Delivery slot</strong>
-      ${slots.length ? `<div class="slot-grid">${slots.map((s, i) => `
-        <button class="slot ${state.selectedSlot === i ? 'on' : ''}" data-slot="${i}">
-          ${esc(s.slot_date || '')}<br>${esc(s.slot || s.eta_time || '')}</button>`).join('')}</div>`
-        : '<p class="muted">Available slots will appear here from the store.</p>'}
     </div>
     <div class="panel">
       <strong>Voucher</strong>
@@ -326,7 +317,6 @@ function ordersScreen() {
       <button class="order-card" data-order="${esc(o.id ?? o.order_id)}">
         <div class="row"><strong>Order ${esc(o.order_number || o.id || '')}</strong>
         <span class="status-pill">${esc(o.display_status || o.status || '')}</span></div>
-        <div class="muted">${esc(o.slot_date || '')} ${esc(o.slot_from_time || '')}</div>
         <div class="row"><span>Total</span><strong>${money(o.order_value ?? o.final_total)}</strong></div>
       </button>`).join('')}`;
 }
@@ -494,10 +484,6 @@ function bindScreenActions() {
       toast('Delivery address updated');
       render();
     } catch (err) { toast(err.message); }
-  }));
-  app.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => {
-    state.selectedSlot = Number(b.dataset.slot);
-    render();
   }));
   app.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', async () => {
     state.route = 'order'; state.order = null; render();
